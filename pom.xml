@@ -22,6 +22,8 @@
         <java.version>17</java.version>
         <!-- Add Lombok version for consistency -->
         <lombok.version>1.18.32</lombok.version>
+        <postgresql.version>42.7.3</postgresql.version> <!-- Matches Spring Boot 3.5.4 -->
+        <flyway.version>10.15.0</flyway.version>
     </properties>
 
     <dependencies>
@@ -85,18 +87,38 @@
 
     <build>
         <plugins>
+            <!-- Spring Boot Maven Plugin -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <excludes>
-                        <!-- Exclude Lombok from final build -->
                         <exclude>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
                         </exclude>
                     </excludes>
                 </configuration>
+            </plugin>
+
+            <!-- Flyway Maven Plugin -->
+            <plugin>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-maven-plugin</artifactId>
+                <configuration>
+                    <url>jdbc:postgresql://localhost:5432/springdb?createDatabaseIfNotExist=true</url>
+                    <user>springuser</user>
+                    <password>7300745Farhan</password>
+                    <cleanDisabled>false</cleanDisabled>
+                </configuration>
+                <dependencies>
+                    <!-- Required for PostgreSQL support -->
+                    <dependency>
+                        <groupId>org.postgresql</groupId>
+                        <artifactId>postgresql</artifactId>
+                        <version>${postgresql.version}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
         </plugins>
     </build>
