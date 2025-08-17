@@ -1,0 +1,26 @@
+CREATE TABLE "users" (
+    "id" BIGSERIAL PRIMARY KEY,
+    "full_name" VARCHAR(255) NOT NULL,
+    "email" VARCHAR(255) NOT NULL UNIQUE,
+    "password" VARCHAR(255) NOT NULL,
+    "created_at" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    "last_login" TIMESTAMPTZ
+);
+
+CREATE TABLE "categories" (
+    "id" BIGSERIAL PRIMARY KEY,
+    "name" VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE "todos" (
+    "id" BIGSERIAL PRIMARY KEY,
+    "title" VARCHAR(255) NOT NULL,
+    "description" TEXT,
+    "due_date" TIMESTAMPTZ,
+    "status" VARCHAR(50) DEFAULT 'PENDING', -- PENDING, IN_PROGRESS, COMPLETED
+    "priority" VARCHAR(50) DEFAULT 'NORMAL', -- LOW, NORMAL, HIGH
+    "user_id" BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    "category_id" BIGINT REFERENCES categories(id) ON DELETE SET NULL,
+    "date_created" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    "date_updated" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);

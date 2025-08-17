@@ -8,7 +8,7 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.5.4</version>
-        <relativePath/> <!-- lookup parent from repository -->
+        <relativePath/>
     </parent>
 
     <groupId>com.codewithfarhan</groupId>
@@ -17,28 +17,25 @@
     <name>farhan_todo_app</name>
     <description>farhan_todo_app</description>
 
-    <!-- Removed empty metadata sections -->
     <properties>
         <java.version>17</java.version>
-        <!-- Add Lombok version for consistency -->
         <lombok.version>1.18.32</lombok.version>
-        <postgresql.version>42.7.3</postgresql.version> <!-- Matches Spring Boot 3.5.4 -->
-        <flyway.version>10.15.0</flyway.version>
     </properties>
 
     <dependencies>
-        <!-- Removed redundant starter (already in web starter) -->
+        <!-- Web + REST -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- JPA -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- Flyway DB migration -->
+        <!-- Flyway -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
@@ -48,19 +45,19 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <!-- PostgreSQL driver -->
+        <!-- PostgreSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Lombok with proper configuration -->
+        <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
-            <scope>provided</scope> <!-- Better than annotationProcessor -->
+            <scope>provided</scope>
             <optional>true</optional>
         </dependency>
 
@@ -91,14 +88,6 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <configuration>
-                    <excludes>
-                        <exclude>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </exclude>
-                    </excludes>
-                </configuration>
             </plugin>
 
             <!-- Flyway Maven Plugin -->
@@ -106,19 +95,11 @@
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
                 <configuration>
-                    <url>jdbc:postgresql://localhost:5432/springdb?createDatabaseIfNotExist=true</url>
+                    <url>jdbc:postgresql://localhost:5432/springdb</url>
                     <user>springuser</user>
                     <password>7300745Farhan</password>
                     <cleanDisabled>false</cleanDisabled>
                 </configuration>
-                <dependencies>
-                    <!-- Required for PostgreSQL support -->
-                    <dependency>
-                        <groupId>org.postgresql</groupId>
-                        <artifactId>postgresql</artifactId>
-                        <version>${postgresql.version}</version>
-                    </dependency>
-                </dependencies>
             </plugin>
         </plugins>
     </build>
