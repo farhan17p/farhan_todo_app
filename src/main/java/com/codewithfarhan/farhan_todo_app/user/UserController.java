@@ -1,6 +1,9 @@
 package com.codewithfarhan.farhan_todo_app.user;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,5 +27,16 @@ public class UserController {
         var users = userRepository.findAllWithTodos(sort);
 
         return users.stream().map(userMapper::toDto).toList();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getUserById(@PathVariable Long id) {
+        var user = userRepository.findByIdWithTodos(id).orElse(null);
+
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(userMapper.toDto(user));
     }
 }
