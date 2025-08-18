@@ -18,7 +18,7 @@ public class Todo {
     @Column(name = "id",  unique = true, nullable = false)
     private Long id;
 
-    @Column(name = "title", nullable = false, length = 255)
+    @Column(name = "title", nullable = false)
     private String title;
 
     @Column(name = "description", columnDefinition = "TEXT")
