@@ -35,6 +35,12 @@ public class Todo {
     @Column(name = "priority", length = 50, nullable = false)
     private TodoPriority priority;
 
+    @Column(name = "date_created",nullable = false, insertable = false, updatable = false)
+    private OffsetDateTime dateCreated;
+
+    @Column(name = "date_updated", nullable = false)
+    private OffsetDateTime dateUpdated;
+
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -42,11 +48,4 @@ public class Todo {
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
-
-    @Column(name = "date_created",nullable = false, insertable = false, updatable = false)
-    private OffsetDateTime dateCreated;
-
-    @Column(name = "date_updated", nullable = false)
-    private OffsetDateTime dateUpdated;
-
 }

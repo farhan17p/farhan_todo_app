@@ -10,7 +10,10 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true // Long SQL prints.
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+local:
+  time-zone: "Asia/Dhaka"
