@@ -31,11 +31,8 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getUserById(@PathVariable Long id) {
-        var user = userRepository.findByIdWithTodos(id).orElse(null);
-
-        if (user == null) {
-            return ResponseEntity.notFound().build();
-        }
+        var user = userRepository.findByIdWithTodos(id)
+                .orElseThrow(() -> new UserNotFoundException("No user found with id " + id));
 
         return ResponseEntity.ok(userMapper.toDto(user));
     }
