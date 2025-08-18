@@ -22,5 +22,5 @@ CREATE TABLE "todos" (
     "user_id" BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     "category_id" BIGINT REFERENCES categories(id) ON DELETE SET NULL,
     "date_created" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    "date_updated" TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    "date_updated" TIMESTAMPTZ
 );
