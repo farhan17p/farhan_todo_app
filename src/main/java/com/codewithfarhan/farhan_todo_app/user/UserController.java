@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Map;
 
 @AllArgsConstructor
 @RestController
@@ -52,13 +51,12 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> updateUser(
-            @PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
+    public ResponseEntity<UserDto> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
         if (request.getFullName() == null && request.getEmail() == null) {
             throw new IllegalArgumentException("Either full name or email are required");
         }
 
-        User user = userRepository.findById(id).orElseThrow(() ->
+        User user = userRepository.findByIdWithTodos(id).orElseThrow(() ->
                 new UserNotFoundException("No user found with id " + id));
 
         if (request.getFullName() != null && !request.getFullName().isEmpty())
@@ -75,7 +73,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        var user = userRepository.findById(id).orElseThrow(() ->
+        var user = userRepository.findByIdWithTodos(id).orElseThrow(() ->
                 new UserNotFoundException("No user found with id " + id));
 
         userRepository.delete(user);
