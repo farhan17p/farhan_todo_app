@@ -9,4 +9,6 @@ public interface UserMapper {
     @Mapping(source = "createdAt", target = "createdAt")
     @Mapping(source = "lastLogin", target = "lastLogin")
     UserDto toDto(User user);
+
+    User toUser(UserRegistrationRequest request);
 }

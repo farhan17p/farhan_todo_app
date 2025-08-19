@@ -1,4 +1,5 @@
 package com.codewithfarhan.farhan_todo_app.user;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -33,5 +34,10 @@ public class UserController {
                 .orElseThrow(() -> new UserNotFoundException("No user found with id " + id));
 
         return ResponseEntity.ok(userMapper.toDto(user));
+    }
+
+    @PostMapping
+    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRegistrationRequest request) {
+        return ResponseEntity.ok(request);
     }
 }
