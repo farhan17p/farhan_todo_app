@@ -5,11 +5,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 @AllArgsConstructor
 @RestController
@@ -52,8 +52,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> updateUser(@PathVariable Long id,
-                                              @Valid @RequestBody UpdateUserRequest request) {
+    public ResponseEntity<UserDto> updateUser(
+            @PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
         if (request.getFullName() == null && request.getEmail() == null) {
             throw new IllegalArgumentException("Either full name or email are required");
         }
@@ -71,5 +71,15 @@ public class UserController {
         userRepository.save(user);
 
         return ResponseEntity.ok(userMapper.toDto(user));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+        var user = userRepository.findById(id).orElseThrow(() ->
+                new UserNotFoundException("No user found with id " + id));
+
+        userRepository.delete(user);
+
+        return ResponseEntity.noContent().build();
     }
 }
