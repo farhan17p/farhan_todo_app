@@ -1,5 +1,6 @@
 package com.codewithfarhan.farhan_todo_app.user;
 
+import com.codewithfarhan.farhan_todo_app.common.DateTimeMapperHelper;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -10,5 +11,5 @@ public interface UserMapper {
     @Mapping(source = "lastLogin", target = "lastLogin")
     UserDto toDto(User user);
 
-    User toUser(UserRegistrationRequest request);
+    User toEntity(UserRegistrationRequest request);
 }

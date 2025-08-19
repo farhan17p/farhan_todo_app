@@ -1,4 +1,4 @@
-package com.codewithfarhan.farhan_todo_app.user;
+package com.codewithfarhan.farhan_todo_app.common;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

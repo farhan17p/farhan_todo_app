@@ -1,7 +1,9 @@
 package com.codewithfarhan.farhan_todo_app.user;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +31,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserDto> getUserById(@PathVariable Long id) {
         var user = userRepository.findByIdWithTodos(id)
                 .orElseThrow(() -> new UserNotFoundException("No user found with id " + id));
 
@@ -37,7 +39,13 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRegistrationRequest request) {
-        return ResponseEntity.ok(request);
+    public ResponseEntity<UserDto> registerUser(@Valid @RequestBody UserRegistrationRequest request) {
+        try {
+            var user = userMapper.toEntity(request);
+            User savedUser = userRepository.save(user);
+            return ResponseEntity.status(HttpStatus.CREATED).body(userMapper.toDto(savedUser));
+        } catch (DataIntegrityViolationException ex) {
+            throw new DuplicateResourceException("Email " + request.getEmail() + " is already registered");
+        }
     }
 }
