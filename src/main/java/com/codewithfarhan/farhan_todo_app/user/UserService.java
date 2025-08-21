@@ -3,6 +3,7 @@ package com.codewithfarhan.farhan_todo_app.user;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +14,7 @@ import java.util.List;
 public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public List<UserDto> getAllUsers(String sortBy, String direction) {
         List<String> allowedSortFields = List.of("id", "fullName", "email", "createdAt", "lastLogin");
@@ -40,6 +42,7 @@ public class UserService {
         try {
             var user = userMapper.toEntity(request);
             User savedUser = userRepository.save(user);
+            savedUser.setPassword(passwordEncoder.encode(request.getPassword()));
             return userMapper.toDto(savedUser);
         } catch (DataIntegrityViolationException ex) {
             throw new DuplicateResourceException("Email " + request.getEmail() + " is already registered");
