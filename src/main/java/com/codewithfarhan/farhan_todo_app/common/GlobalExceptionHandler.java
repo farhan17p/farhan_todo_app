@@ -1,4 +1,5 @@
 package com.codewithfarhan.farhan_todo_app.common;
+
 import com.codewithfarhan.farhan_todo_app.user.DuplicateResourceException;
 import com.codewithfarhan.farhan_todo_app.user.UserNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -46,6 +47,13 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.toList());
 
         ErrorResponse errorResponse = new ErrorResponse(messages, HttpStatus.BAD_REQUEST.value());
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    // Handle all illegal argument exceptions
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> illegalArgumentExceptionHandler(IllegalArgumentException ex) {
+        ErrorResponse errorResponse = new ErrorResponse(List.of(ex.getMessage()), HttpStatus.BAD_REQUEST.value());
         return ResponseEntity.badRequest().body(errorResponse);
     }
 

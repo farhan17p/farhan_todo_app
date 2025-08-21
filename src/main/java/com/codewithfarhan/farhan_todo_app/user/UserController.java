@@ -1,53 +1,41 @@
 package com.codewithfarhan.farhan_todo_app.user;
+
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 
 @AllArgsConstructor
 @RestController
 @RequestMapping("/users")
 public class UserController {
-    private final UserRepository userRepository;
-    private final UserMapper userMapper;
+    private final UserService userService;
 
     @GetMapping
-    public List<UserDto> getAllUser(
+    public List<UserDto> getAllUsers(
             @RequestParam(required = false, name = "sort", defaultValue = "createdAt") String sortBy,
             @RequestParam(required = false, name = "direction", defaultValue = "asc") String direction
     ) {
-        Sort sort = direction.equalsIgnoreCase("desc")
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
-
-        var users = userRepository.findAllWithTodos(sort);
-
-        return users.stream().map(userMapper::toDto).toList();
+        return userService.getAllUsers(sortBy, direction);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUserById(@PathVariable Long id) {
-        var user = userRepository.findByIdWithTodos(id)
-                .orElseThrow(() -> new UserNotFoundException("No user found with id " + id));
-
-        return ResponseEntity.ok(userMapper.toDto(user));
+        return ResponseEntity.ok(userService.getUserById(id));
     }
 
     @PostMapping
-    public ResponseEntity<UserDto> registerUser(@Valid @RequestBody UserRegistrationRequest request) {
-        try {
-            var user = userMapper.toEntity(request);
-            User savedUser = userRepository.save(user);
-            return ResponseEntity.status(HttpStatus.CREATED).body(userMapper.toDto(savedUser));
-        } catch (DataIntegrityViolationException ex) {
-            throw new DuplicateResourceException("Email " + request.getEmail() + " is already registered");
-        }
+    public ResponseEntity<UserDto> registerUser(
+            @Valid @RequestBody UserRegistrationRequest request, UriComponentsBuilder uriBuilder
+    ) {
+        var userDto = userService.registerUser(request);
+
+        var uri = uriBuilder.path("/users/{id}").buildAndExpand(userDto.getId()).toUri();
+
+        return ResponseEntity.created(uri).body(userDto);
     }
 
     @PutMapping("/{id}")
@@ -56,28 +44,12 @@ public class UserController {
             throw new IllegalArgumentException("Either full name or email are required");
         }
 
-        User user = userRepository.findByIdWithTodos(id).orElseThrow(() ->
-                new UserNotFoundException("No user found with id " + id));
-
-        if (request.getFullName() != null && !request.getFullName().isEmpty())
-            user.setFullName(request.getFullName());
-        if (request.getEmail() != null && !request.getEmail().isEmpty())
-            user.setEmail(request.getEmail());
-
-        user.setLastLogin(OffsetDateTime.now());
-
-        userRepository.save(user);
-
-        return ResponseEntity.ok(userMapper.toDto(user));
+        return ResponseEntity.ok(userService.updateUser(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        var user = userRepository.findByIdWithTodos(id).orElseThrow(() ->
-                new UserNotFoundException("No user found with id " + id));
-
-        userRepository.delete(user);
-
+        userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
 }
