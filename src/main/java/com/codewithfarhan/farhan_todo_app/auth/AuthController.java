@@ -4,6 +4,8 @@ import com.codewithfarhan.farhan_todo_app.user.UserDto;
 import com.codewithfarhan.farhan_todo_app.user.UserMapper;
 import com.codewithfarhan.farhan_todo_app.user.UserNotFoundException;
 import com.codewithfarhan.farhan_todo_app.user.UserRepository;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +28,10 @@ public class AuthController {
 
     @PostMapping("/login")
     @Transactional
-    public ResponseEntity<JwtResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<JwtResponse> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletResponse response
+    ) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
@@ -36,9 +41,19 @@ public class AuthController {
         var user = userRepository.findByEmail(request.getEmail()).orElseThrow();
         user.setLastLogin(OffsetDateTime.now());
 
-        var token = jwtService.generateToken(user);
+        var accessToken = jwtService.generateAccessToken(user);
+        var refreshToken = jwtService.generateRefreshToken(user);
 
-        return ResponseEntity.ok(new JwtResponse(token));
+        System.out.println("refreshToken: " + refreshToken);
+
+        var cookie = new Cookie("refreshToken", refreshToken);
+        cookie.setHttpOnly(true);
+        cookie.setPath("/auth/refresh");
+        cookie.setMaxAge(604800); //7d
+        cookie.setSecure(true);
+        response.addCookie(cookie);
+
+        return ResponseEntity.ok(new JwtResponse(accessToken));
     }
 
     @PostMapping("/validate")
