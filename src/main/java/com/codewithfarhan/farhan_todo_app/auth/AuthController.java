@@ -10,7 +10,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.OffsetDateTime;
 
 @AllArgsConstructor
 @RestController
@@ -22,13 +25,17 @@ public class AuthController {
     private final UserMapper userMapper;
 
     @PostMapping("/login")
+    @Transactional
     public ResponseEntity<JwtResponse> login(@Valid @RequestBody LoginRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
                         request.getPassword())
         );
+
         var user = userRepository.findByEmail(request.getEmail()).orElseThrow();
+        user.setLastLogin(OffsetDateTime.now());
+
         var token = jwtService.generateToken(user);
 
         return ResponseEntity.ok(new JwtResponse(token));
