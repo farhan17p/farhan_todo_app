@@ -1,5 +1,6 @@
 package com.codewithfarhan.farhan_todo_app.auth;
 
+import com.codewithfarhan.farhan_todo_app.config.JwtConfig;
 import com.codewithfarhan.farhan_todo_app.user.UserDto;
 import com.codewithfarhan.farhan_todo_app.user.UserMapper;
 import com.codewithfarhan.farhan_todo_app.user.UserNotFoundException;
@@ -25,6 +26,7 @@ public class AuthController {
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final JwtConfig jwtConfig;
 
     @PostMapping("/login")
     @Transactional
@@ -49,7 +51,7 @@ public class AuthController {
         var cookie = new Cookie("refreshToken", refreshToken);
         cookie.setHttpOnly(true);
         cookie.setPath("/auth/refresh");
-        cookie.setMaxAge(604800); //7d
+        cookie.setMaxAge(jwtConfig.getRefreshTokenExpiration()); //7d
         cookie.setSecure(true);
         response.addCookie(cookie);
 

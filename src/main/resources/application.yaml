@@ -16,6 +16,8 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
   jwt:
     secret: ${JWT_SECRET}
+    accessTokenExpiration: 300 # 5m
+    refreshTokenExpiration: 604800 # 7d
 
 local:
   time-zone: "Asia/Dhaka"
