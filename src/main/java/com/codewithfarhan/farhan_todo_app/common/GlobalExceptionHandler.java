@@ -4,6 +4,7 @@ import com.codewithfarhan.farhan_todo_app.user.DuplicateResourceException;
 import com.codewithfarhan.farhan_todo_app.user.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -55,6 +56,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> illegalArgumentExceptionHandler(IllegalArgumentException ex) {
         ErrorResponse errorResponse = new ErrorResponse(List.of(ex.getMessage()), HttpStatus.BAD_REQUEST.value());
         return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    // Handle all bad credentials exception
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> badCredentialsExceptionHandler(BadCredentialsException ex) {
+        ErrorResponse errorResponse = new ErrorResponse(List.of(ex.getMessage()), HttpStatus.UNAUTHORIZED.value());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
     }
 
     // Handle all other exceptions

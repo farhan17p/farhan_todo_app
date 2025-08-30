@@ -17,4 +17,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @EntityGraph(attributePaths = "todos")
     @Query("select u from User u where u.id = :id")
     Optional<User> findByIdWithTodos(@Param("id") Long id);
+
+    @EntityGraph(attributePaths = "todos")
+    @Query("select u from User u where u.email = :email")
+    Optional<User> findByEmail(@Param("email") String email);
 }
