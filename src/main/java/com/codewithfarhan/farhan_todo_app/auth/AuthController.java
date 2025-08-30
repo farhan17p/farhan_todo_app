@@ -48,7 +48,7 @@ public class AuthController {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         var userId = (Long) authentication.getPrincipal();
 
-        var user = userRepository.findByIdWithTodos(userId).orElseThrow(
+        var user = userRepository.findById(userId).orElseThrow(
                 () -> new UserNotFoundException("User not found with userId: " + userId));
 
         return ResponseEntity.ok().body(userMapper.toDto(user));

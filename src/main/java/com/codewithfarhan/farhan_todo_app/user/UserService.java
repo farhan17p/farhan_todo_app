@@ -32,7 +32,7 @@ public class UserService {
     }
 
     public UserDto getUserById(Long id) {
-        var user = userRepository.findByIdWithTodos(id)
+        var user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("No user found with id " + id));
         return userMapper.toDto(user);
     }
@@ -51,7 +51,7 @@ public class UserService {
 
     @Transactional
     public UserDto updateUser(Long id, UpdateUserRequest request) {
-        User user = userRepository.findByIdWithTodos(id).orElseThrow(() ->
+        User user = userRepository.findById(id).orElseThrow(() ->
                 new UserNotFoundException("No user found with id " + id));
 
         if (request.getFullName() != null && !request.getFullName().isEmpty())
@@ -65,7 +65,7 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long id) {
-        var user = userRepository.findByIdWithTodos(id).orElseThrow(() ->
+        var user = userRepository.findById(id).orElseThrow(() ->
                 new UserNotFoundException("No user found with id " + id));
 
         userRepository.delete(user);

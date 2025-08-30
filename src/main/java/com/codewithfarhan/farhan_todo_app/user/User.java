@@ -35,7 +35,7 @@ public class User {
     @Column(name = "last_login")
     private OffsetDateTime lastLogin;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE)
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     private List<Todo> todos = new ArrayList<>();
 
 }
