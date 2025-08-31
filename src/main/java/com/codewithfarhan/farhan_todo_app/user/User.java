@@ -1,5 +1,6 @@
 package com.codewithfarhan.farhan_todo_app.user;
 
+import com.codewithfarhan.farhan_todo_app.common.Role;
 import com.codewithfarhan.farhan_todo_app.todo.Todo;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -27,6 +28,10 @@ public class User {
 
     @Column(name = "password", nullable = false)
     private String password;
+
+    @Column(name = "role")
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     @CreationTimestamp
     @Column(name = "created_at", insertable = false, updatable = false)

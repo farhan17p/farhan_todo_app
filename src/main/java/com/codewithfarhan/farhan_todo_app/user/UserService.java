@@ -1,5 +1,6 @@
 package com.codewithfarhan.farhan_todo_app.user;
 
+import com.codewithfarhan.farhan_todo_app.common.Role;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -41,8 +42,9 @@ public class UserService {
     public UserDto registerUser(UserRegistrationRequest request) {
         try {
             var user = userMapper.toEntity(request);
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+            user.setRole(Role.USER);
             User savedUser = userRepository.save(user);
-            savedUser.setPassword(passwordEncoder.encode(request.getPassword()));
             return userMapper.toDto(savedUser);
         } catch (DataIntegrityViolationException ex) {
             throw new DuplicateResourceException("Email " + request.getEmail() + " is already registered");
