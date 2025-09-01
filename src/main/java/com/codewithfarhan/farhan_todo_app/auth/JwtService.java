@@ -1,5 +1,6 @@
 package com.codewithfarhan.farhan_todo_app.auth;
 
+import com.codewithfarhan.farhan_todo_app.common.Role;
 import com.codewithfarhan.farhan_todo_app.config.JwtConfig;
 import com.codewithfarhan.farhan_todo_app.user.User;
 import io.jsonwebtoken.Claims;
@@ -49,6 +50,9 @@ public class JwtService {
         return Long.valueOf(getClaims(token).getSubject());
     }
 
+    public Role getRoleFromToken(String token) {
+        return  Role.valueOf(getClaims(token).get("role").toString());
+    }
 
     private Claims getClaims(String token) {
         return Jwts.parser()

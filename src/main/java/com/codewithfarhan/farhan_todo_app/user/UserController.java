@@ -6,26 +6,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.List;
-
 @AllArgsConstructor
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/user")
 public class UserController {
     private final UserService userService;
-
-    @GetMapping
-    public List<UserDto> getAllUsers(
-            @RequestParam(required = false, name = "sort", defaultValue = "createdAt") String sortBy,
-            @RequestParam(required = false, name = "direction", defaultValue = "asc") String direction
-    ) {
-        return userService.getAllUsers(sortBy, direction);
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<UserDto> getUserById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
-    }
 
     @PostMapping
     public ResponseEntity<UserDto> registerUser(
@@ -33,7 +18,7 @@ public class UserController {
     ) {
         var userDto = userService.registerUser(request);
 
-        var uri = uriBuilder.path("/users/{id}").buildAndExpand(userDto.getId()).toUri();
+        var uri = uriBuilder.path("/user/{id}").buildAndExpand(userDto.getId()).toUri();
 
         return ResponseEntity.created(uri).body(userDto);
     }
