@@ -2,6 +2,7 @@ package com.codewithfarhan.farhan_todo_app.user;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -24,17 +25,26 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
+    public ResponseEntity<UserDto> updateUser(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateUserRequest request
+    ) {
         if (request.getFullName() == null && request.getEmail() == null) {
-            throw new IllegalArgumentException("Either full name or email are required");
+            throw new IllegalArgumentException("Either full name or email is required");
         }
 
         return ResponseEntity.ok(userService.updateUser(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
+    public ResponseEntity<String> deleteUser(
+            @PathVariable Long id, @Valid @RequestBody PasswordDto request
+    ) {
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new IllegalArgumentException("Passwords and confirm password do not match");
+        }
+
+        userService.deleteUser(id, request);
         return ResponseEntity.noContent().build();
     }
 }
